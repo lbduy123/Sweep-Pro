@@ -61,6 +61,10 @@
 	input-processors = <&pointer_processor 0 0 &drag_scroll_processor 1 8>;
 };
 
+&sk {
+	quick-release;
+};
+
 / {
 	pointer_processor: pointer_processor {
 		compatible = "zmk,input-processor-pointer-speed";
