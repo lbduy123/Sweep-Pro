@@ -61,6 +61,10 @@
 	input-processors = <&pointer_processor 0 0 &drag_scroll_processor 1 8>;
 };
 
+&sk {
+	quick-release;
+};
+
 / {
 	pointer_processor: pointer_processor {
 		compatible = "zmk,input-processor-pointer-speed";
@@ -77,7 +81,7 @@
 		max-percent = <400>;
 		initial-speed-position = <50>;
 	};
-	
+
 	drag_scroll_processor: drag_scroll_processor {
 		compatible = "zmk,input-processor-drag-scroll";
 		#input-processor-cells = <2>;
@@ -90,13 +94,13 @@
 		max-percent = <1000>;
 		initial-speed-position = <50>;
 	};
-	
+
 	behaviors {
 		drgscrl: drag_scroll {
 			compatible = "zmk,behavior-drag-scroll";
 			#binding-cells = <0>;
 		};
-	
+
 		ptr_spd: pointing_speed {
 			compatible = "zmk,behavior-pointing-speed";
 			#binding-cells = <2>;
@@ -128,7 +132,7 @@
 			require-prior-idle-ms = <125>;
 			bindings = <&mkp>, <&kp>;
 		};
-		
+
 		ds_z: drag_scroll_z {
 			compatible = "zmk,behavior-hold-tap";
 			#binding-cells = <2>;
@@ -150,6 +154,24 @@
 			global-quick-tap;
 			bindings = <&kp>, <&kp>;
 		};
+		lt_sk: layer_sticky {
+			compatible = "zmk,behavior-hold-tap";
+			#binding-cells = <2>;
+			flavor = "balanced";
+			tapping-term-ms = <200>;
+			// 2nd press within 200ms of a tap goes straight to &sk: held = normal Shift
+			quick-tap-ms = <200>;
+			bindings = <&mo>, <&sk>;
+		};
+		spc_sft: space_shift {
+	    label = "space_shift";
+      compatible = "zmk,behavior-hold-tap";
+      #binding-cells = <2>;
+      flavor = "balanced";
+      tapping-term-ms = <200>;
+      quick-tap-ms = <150>;
+      bindings = <&kp>, <&kp>;
+		};
 		mmv {
 			acceleration-exponent = <1>;// 1
 			time-to-max-speed-ms = <300>;// 40
@@ -161,10 +183,10 @@
 			delay-ms = <0>;// 10
 		};
 	};
-	
+
 	conditional_layers {
 		compatible = "zmk,conditional-layers";
-		
+
 		tri_layer {
 			if-layers = <RIG LEF>;
 			then-layer = <TRI>;
@@ -214,65 +236,65 @@
 			bindings = <&mkp MCLK>;
 		};
 	};
-	
+
 	keymap {
 		compatible = "zmk,keymap";
-		
+
 		default_layer {
 			display-name = "DEF";
 			bindings = <
-			&kp Q   &kp W       &kp E        &kp R        &kp T        &kp Y      &kp U        &kp I        &kp O       &kp P
-			&kp A   &ht LALT S  &ht LCTRL D  &ht LGUI F   &kp G         &kp H      &ht RGUI J   &ht RCTRL K  &ht RALT L  &kp BSPC
-			&ds_z 0 Z   &sel_x LCLK X       &kp C        &kp V        &kp B         &kp N      &kp M        &kp COMMA    &kp DOT     &kp ENTER
-			&kp C_MUTE  &lt LEF TAB  &kp LSHIFT    &kp SPACE  &lt RIG TAB   &studio_unlock
+			&kp Q   &kp W       &kp F        &kp P        &kp G        &kp J      &kp L        &kp U        &kp Y       &kp SEMICOLON
+			&kp A   &ht LALT R  &ht LCTRL S  &ht LGUI T   &kp D         &kp H      &ht RGUI N   &ht RCTRL E  &ht RALT I  &kp O
+			&ds_z 0 Z   &sel_x LCLK X       &kp C        &kp V        &kp B         &kp K      &kp M        &kp COMMA    &kp DOT     &kp SLASH
+			&kp C_MUTE  &lt_sk LEF LSHIFT  &kp SPACE    &spc_sft RSHIFT ENTER  &lt RIG TAB   &studio_unlock
 			>;
 			sensor-bindings = <&inc_dec_kp C_VOL_DN C_VOL_UP &inc_dec_kp C_BRI_DEC C_BRI_UP>;
 		};
-		
+
 		windows_layer {
 			display-name = "WIN";
 			bindings = <
-			&kp Q  &kp W       &kp E       &kp R        &kp T         &kp Y      &kp U        &kp I       &kp O       &kp P
-			&kp A  &ht LALT S  &ht LGUI D  &ht LCTRL F  &kp G         &kp H      &ht RCTRL J  &ht RGUI K  &ht RALT L  &kp BSPC
-			&ds_z 0 Z  &sel_x LCLK X       &kp C       &kp V        &kp B         &kp N      &kp M        &kp COMMA   &kp DOT     &kp ENTER
-			&kp C_MUTE  &lt LEF TAB  &kp LSHIFT     &kp SPACE &lt RIG TAB  &studio_unlock
+			&kp Q   &kp W       &kp F        &kp P        &kp G        &kp J      &kp L        &kp U        &kp Y       &kp SEMICOLON
+			&kp A  &ht LALT R  &ht LGUI S  &ht LCTRL T  &kp D         &kp H      &ht RCTRL N  &ht RGUI E  &ht RALT I  &kp O
+			&ds_z 0 Z   &sel_x LCLK X       &kp C        &kp V        &kp B         &kp K      &kp M        &kp COMMA    &kp DOT     &kp SLASH
+			&kp C_MUTE  &lt_sk LEF LSHIFT  &kp SPACE    &spc_sft RSHIFT ENTER  &lt RIG TAB   &studio_unlock
 			>;
 			sensor-bindings = <&inc_dec_kp C_VOL_DN C_VOL_UP &inc_dec_kp C_BRI_DEC C_BRI_UP>;
 		};
-		
+
 		right_layer {
 			display-name = "NUM";
 			bindings = <
 			&kp N1   &kp N2    &kp N3     &kp N4   &kp N5     &kp N6  &kp N7    &kp N8     &kp N9     &kp N0
-			&kp DEL  &kp CAPS  &kp PSCRN  &kp INS  &trans     &kp LEFT  &kp DOWN   &kp UP  &kp RIGHT &trans
-			&trans   &trans    &trans     &trans   &trans     &kp HOME  &kp PG_DN  &kp PG_UP  &kp END &trans
-			&kp C_MUTE &trans   &kp ESC   &trans  &trans &studio_unlock
+			&kp BACKSPACE  &kp CAPS  &kp PSCRN  &kp INS  &trans     &kp LEFT  &kp DOWN   &kp UP  &kp RIGHT &trans
+			&to MAC  &tog WIN  &tog MOUSE  CODEX_ENTRY   &trans     &kp HOME  &kp PG_DN  &kp PG_UP  &kp END &trans
+			&kp C_MUTE &lt LEF LS(TAB)   &kp ESC   &trans  &trans &studio_unlock
 			>;
 			sensor-bindings = <&inc_dec_kp C_VOL_DN C_VOL_UP &inc_dec_kp C_BRI_DEC C_BRI_UP>;
 		};
-		
+
 		left_layer {
 			display-name = "SYM";
 			bindings = <
-			&kp EXCL  &kp AT    &kp HASH  &kp DLLR  &kp PRCNT    &kp CARET  &kp AMPS   &kp ASTRK  &kp GRAVE  &kp TILDE
-			&kp DQT   &kp LBKT  &kp LBRC  &kp LPAR  &default_report     &kp FSLH   &kp MINUS  &kp EQUAL  &kp COLON  &kp SEMI
-			&kp SQT   &kp RBKT  &kp RBRC  &kp RPAR  &trans   &kp BSLH   &kp UNDER  &kp PLUS   &kp PIPE   &kp QMARK
-			&kp C_MUTE &trans    &trans       &tog MOUSE     &trans  &studio_unlock
+			&kp EXCL  &kp AT    &kp HASH  &kp DLLR  &kp PRCNT    &kp ASTERISK  &kp KP_N7   &kp KP_N8  &kp KP_N9  &kp MINUS
+			&kp GRAVE   &kp LEFT_BRACKET  &kp LEFT_BRACE  &kp LEFT_PARENTHESIS  &default_report     &kp DEL   &kp KP_N4  &kp KP_N5  &kp KP_N6  &kp PLUS
+			&kp SINGLE_QUOTE   &kp RIGHT_BRACKET  &kp RIGHT_BRACE  &kp RIGHT_PARENTHESIS  &kp DOUBLE_QUOTES   &kp BSLH   &kp KP_N1  &kp KP_N2   &kp KP_N3   &kp EQUAL
+			&kp C_MUTE &trans    &trans       &trans     &kp KP_N0  &studio_unlock
 			>;
 			sensor-bindings = <&inc_dec_kp C_VOL_DN C_VOL_UP &inc_dec_kp C_BRI_DEC C_BRI_UP>;
 		};
-		
+
 		tri_layer {
 			display-name = "FUN";
 			bindings = <
-			&kp F1  &kp F2   &kp F3   &kp F4   &bt BT_SEL 0    &bt BT_SEL 2  &out OUT_TOG   CODEX_ENTRY  &kp C_MUTE    &kp C_PREV
+			&kp F1  &kp F2   &kp F3   &kp F4   &bt BT_SEL 0    &bt BT_SEL 2  &out OUT_TOG   &trans  &kp C_MUTE    &kp C_PREV
 			&kp F5  &kp F6   &kp F7   &kp F8   &bt BT_SEL 1    &bt BT_SEL 3  &kp C_BRI_UP   &studio_unlock    &kp C_VOL_UP  &kp C_PP
 			&kp F9  &kp F10  &kp F11  &kp F12  &bt BT_CLR      &bt BT_SEL 4  &kp C_BRI_DEC  &soft_off     &kp C_VOL_DN  &kp C_NEXT
 			&kp C_MUTE  &trans   &trans          &trans        &trans  &studio_unlock
 			>;
 			sensor-bindings = <&inc_dec_kp C_VOL_DN C_VOL_UP &inc_dec_kp C_BRI_DEC C_BRI_UP>;
 		};
-	
+
 		mouse {
 			display-name = "MOUSE";
 			bindings = <
@@ -288,7 +310,7 @@
 		codex {
 			display-name = "CODEX";
 			bindings = <
-			CODEX_KEY(CODEX_AGENT_0)  CODEX_KEY(CODEX_AGENT_1)  CODEX_KEY(CODEX_AGENT_2)  CODEX_KEY(CODEX_AGENT_3)  CODEX_KEY(CODEX_AGENT_4)  CODEX_KEY(CODEX_AGENT_5)  &trans  &trans  &trans  CODEX_EXIT
+			CODEX_KEY(CODEX_AGENT_0)  CODEX_KEY(CODEX_AGENT_1)  CODEX_KEY(CODEX_AGENT_2)  CODEX_KEY(CODEX_AGENT_3)  CODEX_KEY(CODEX_AGENT_4)  CODEX_KEY(CODEX_AGENT_5)  &trans  &trans  &trans  &trans
 			CODEX_KEY(CODEX_APPROVE)  CODEX_KEY(CODEX_SPLIT)  CODEX_KEY(CODEX_DECLINE)  CODEX_KEY(CODEX_FAST)  &trans  CODEX_KEY(CODEX_MIC)  CODEX_KEY(CODEX_SEND)  &trans  &trans  &trans
 			&trans  &trans  &trans         &trans         &trans           &trans         &trans         &trans         &trans  &trans
 			&trans  &trans  &trans         &trans         &trans           &studio_unlock
